@@ -296,6 +296,12 @@ clobbering an explicit `False` - the problem a plain `bool` cannot solve.
 **Nullable booleans.** Store a `Trit` in a nullable SQL column: `NULL` ⇄
 `Unknown` via `Value`/`Scan`, and JSON `null` ⇄ `Unknown` via the JSON methods.
 
+The column must be a real boolean. `Value` writes `true`/`false`, and `Scan`
+reads an integer by its sign, so on a database that keeps booleans as the
+integers 0 and 1 a stored `False` comes back as `0` and reads as `Unknown`.
+There, use an integer column and write `t.Int()` (-1, 0, 1): `Scan` reads it
+back exactly.
+
 **Aggregate votes.** Use `Consensus` when every input must agree, `Majority` for
 a simple vote, and `Known` to check whether all inputs are decided before acting.
 

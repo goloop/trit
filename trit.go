@@ -764,6 +764,12 @@ func (t Trit) Value() (driver.Value, error) {
 //   - string/[]byte  -> parsed via ParseTrit
 //
 // Unrecognized source types return ErrInvalidTrit.
+//
+// Value writes a known Trit as a boolean, so the column must give a boolean
+// back for the pair to round-trip. A database that keeps booleans as the
+// integers 0 and 1 returns False as the integer 0, and an integer is read by
+// its sign: 0 is Unknown. On such a database keep the Trit in an integer
+// column and write Int() to it (-1, 0, 1), which Scan reads back exactly.
 func (t *Trit) Scan(src any) error {
 	switch v := src.(type) {
 	case nil:

@@ -442,3 +442,30 @@ func TestFromFloatSpecials(t *testing.T) {
 		}
 	}
 }
+
+// TestScanRoundTrip pins what Scan reads back for what Value and Int write.
+func TestScanRoundTrip(t *testing.T) {
+	for _, want := range []Trit{False, Unknown, True} {
+		// Through a boolean column.
+		v, err := want.Value()
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got Trit
+		if err := got.Scan(v); err != nil || got != want {
+			t.Errorf("Value/Scan of %v: %v, %v", want, got, err)
+		}
+
+		// Through an integer column holding Int().
+		if err := got.Scan(int64(want.Int())); err != nil || got != want {
+			t.Errorf("Int/Scan of %v: %v, %v", want, got, err)
+		}
+	}
+
+	// A boolean kept as the integers 0 and 1 does not round-trip: 0 is read
+	// by its sign.
+	var got Trit
+	if err := got.Scan(int64(0)); err != nil || got != Unknown {
+		t.Errorf("Scan(0) = %v, %v", got, err)
+	}
+}
